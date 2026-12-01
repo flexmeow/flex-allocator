@@ -17,6 +17,7 @@ abstract contract BaseScript is Script {
     address public constant SMS = 0x16388463d60FFE0661Cf7F1f31a7D658aC790ff7; // sms mainnet
     address public constant KEEPER = 0x604e586F17cE106B64185A7a0d2c1Da5bAce711E; // yHaaS mainnet
     address public constant ACCOUNTANT = 0x5A74Cb32D36f2f517DB6f7b0A0591e09b22cDE69; // accountant mainnet
+    address public constant YEARN_ROLE_MANAGER = 0xb3bd6B2E61753C311EFbCF0111f75D29706D9a41; // role manager mainnet
 
     // Vaults
     address public constant YVUSDC1 = 0xBe53A109B494E5c9f97b9Cd39Fe969BE68BF6204; // yvUSDC-1 mainnet
@@ -30,7 +31,7 @@ abstract contract BaseScript is Script {
     address public constant STRATEGY_APR_ORACLE = 0x008A6737b134163AAfdCb538F8026Cfc6788c546;
     ICentralAPROracle public constant CENTRAL_APR_ORACLE = ICentralAPROracle(0x1981AD9F44F2EA9aDd2dC4AD7D075c102C70aF92);
     ICommonReportTrigger public constant COMMON_REPORT_TRIGGER = ICommonReportTrigger(0xf8dF17a35c88AbB25e83C92f9D293B4368b9D52D);
-    StrategyFactory public constant STRATEGY_FACTORY = StrategyFactory(0x6ddB84B50d7E5e2159fd5615613dE927D9824832);
+    StrategyFactory public constant STRATEGY_FACTORY = StrategyFactory(0x57707b1d9B49a730D20243A50Bc00dAe64e8eD9b);
 
     /// @notice Load the deployer's private key, making sure it's johnny.flexmeow.eth
     function _deployerKey() internal view returns (uint256 _pk) {

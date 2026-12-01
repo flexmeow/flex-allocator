@@ -46,8 +46,8 @@ contract DeployCapStrategy is BaseScript {
         _vault.add_strategy(_vaultStrategy);
         _vault.update_max_debt_for_strategy(_vaultStrategy, 10_000_000_000 ether); // 10 billion
 
-        // Hand the vault over to SMS
-        _vault.transfer_role_manager(SMS);
+        // Hand the vault over to Yearn's role manager
+        _vault.transfer_role_manager(YEARN_ROLE_MANAGER);
         _vault.set_role(DEPLOYER, 0);
 
         console2.log("---------------------------------");
