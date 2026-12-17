@@ -285,6 +285,7 @@ contract Base is DeployStrategyFactory, Test {
         _vault = IVault(VAULT_FACTORY.deploy_new_vault(address(asset), "Flex yVault", "yvFlex", address(this), 7 days));
         _vault.set_role(address(this), 16383);
         _vault.set_deposit_limit(type(uint256).max);
+        _vault.set_use_default_queue(true);
         _vault.add_strategy(address(strategy));
         _vault.update_max_debt_for_strategy(address(strategy), type(uint256).max);
         vm.prank(management);

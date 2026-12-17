@@ -30,6 +30,9 @@ contract FlexExitRouter {
         uint256[] calldata _minCollateralOut,
         IStrategy[] calldata _strategies
     ) external returns (uint256 _assets) {
+        // Make sure every strategy belongs to the vault
+        _checkStrategies(_strategies, _vault);
+
         // Cache the next auction ids, in case the redemption kicks any
         uint256[] memory _nextAuctionIds = _getNextAuctionIds(_strategies);
 
@@ -49,6 +52,16 @@ contract FlexExitRouter {
     // ============================================================================================
     // Internal view functions
     // ============================================================================================
+
+    /// @dev Make sure every given strategy belongs to the vault
+    function _checkStrategies(
+        IStrategy[] calldata _strategies,
+        address _vault
+    ) internal view {
+        for (uint256 i; i < _strategies.length; ++i) {
+            require(IAllocatorVault(_vault).strategies(address(_strategies[i])).activation != 0, "!strategy");
+        }
+    }
 
     /// @dev Get the next auction id of every given strategy
     function _getNextAuctionIds(

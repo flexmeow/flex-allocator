@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
+import {IAllocatorVault} from "../src/interfaces/IAllocatorVault.sol";
 import {FlexExitRouter} from "../src/periphery/ExitRouter.sol";
 
 import "./Base.sol";
@@ -669,12 +670,41 @@ contract StrategyTests is Base {
         uint256 _maxLoss
     ) public {
         vm.assume(!strategy.allowed(_vault));
+        assumeNotPrecompile(_vault);
+        assumeNotForgeAddress(_vault);
 
         IStrategy[] memory _strategies = new IStrategy[](1);
         _strategies[0] = strategy;
 
+        // The attacker's vault claims the strategy as its own
+        vm.mockCall(_vault, abi.encodeCall(IAllocatorVault.strategies, (address(strategy))), abi.encode(1, 0, 0, 0));
+
         vm.expectRevert("!vault");
         exitRouter.redeem(_vault, _shares, _receiver, _maxLoss, new uint256[](1), _strategies);
+    }
+
+    // The router calls every strategy it is given while the receiver is set on the ones before it, so it
+    // only accepts the vault's own strategies
+    function test_exitRouter_redeem_foreignStrategy_reverts(
+        uint256 _amount,
+        address _foreignStrategy
+    ) public {
+        _amount = bound(_amount, minFuzzAmount, maxFuzzAmount);
+        vm.assume(_foreignStrategy != address(strategy));
+
+        IVault _vault = _setUpVault(_amount);
+
+        // List an address that is not one of the vault's strategies after the real one
+        IStrategy[] memory _strategies = new IStrategy[](2);
+        _strategies[0] = strategy;
+        _strategies[1] = IStrategy(_foreignStrategy);
+
+        uint256 _shares = _vault.balanceOf(user);
+        vm.startPrank(user);
+        ERC20(address(_vault)).approve(address(exitRouter), _shares);
+        vm.expectRevert("!strategy");
+        exitRouter.redeem(address(_vault), _shares, user, MAX_BPS, new uint256[](2), _strategies);
+        vm.stopPrank();
     }
 
     function test_exitRouter_redeem(

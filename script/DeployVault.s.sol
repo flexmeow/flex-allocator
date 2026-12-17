@@ -30,6 +30,7 @@ contract DeployVault is BaseScript {
         _vault.set_role(KEEPER, 32); // REPORTING_MANAGER
         _vault.set_deposit_limit(100_000_000_000 ether); // 100 billion
         _vault.set_auto_allocate(true);
+        _vault.set_use_default_queue(true);
         // for (uint256 i = 0; i < strategies.length; i++) {
         //     _vault.add_strategy(strategies[i]);
         //     _vault.update_max_debt_for_strategy(strategies[i], 10_000_000_000 ether); // 10 billion
