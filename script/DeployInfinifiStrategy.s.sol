@@ -39,6 +39,7 @@ contract DeployInfinifiStrategy is BaseScript {
         _vault.set_role(KEEPER, 32); // REPORTING_MANAGER
         _vault.set_deposit_limit(100_000_000_000 ether); // 100 billion
         _vault.set_auto_allocate(true);
+        _vault.set_use_default_queue(true);
 
         // Deploy a Strategy for the new vault, and one for yvUSDC-1
         address _vaultStrategy = _deployStrategy(address(_vault));
