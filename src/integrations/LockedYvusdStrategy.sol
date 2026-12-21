@@ -27,13 +27,11 @@ contract LockedYvusdFlexLenderStrategy is CooldownFlexLenderStrategy {
 
     /// @notice Constructor
     /// @param _lender The address of the Lender contract
-    /// @param _exitRouter The address of the exit router
     /// @param _name The name of the strategy
     constructor(
         address _lender,
-        address _exitRouter,
         string memory _name
-    ) CooldownFlexLenderStrategy(USDC, _lender, _exitRouter, _name) {
+    ) CooldownFlexLenderStrategy(USDC, _lender, _name) {
         // Make sure the collateral (Locked yvUSD) unwraps to yvUSD
         require(COLLATERAL.asset() == address(YVUSD), "!yvusd");
     }
