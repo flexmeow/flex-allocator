@@ -31,7 +31,7 @@ contract FxSaveStrategyTests is CooldownStrategyTests {
 
     /// @dev Deploy the fxSAVE strategy wrapping the local market's Lender
     function _deployStrategy() internal override returns (IStrategy) {
-        fxSaveStrategy = new FxSaveFlexLenderStrategy(address(LENDER), address(exitRouter), "Flex fxSAVE/USDC Lender");
+        fxSaveStrategy = new FxSaveFlexLenderStrategy(address(LENDER), "Flex fxSAVE/USDC Lender");
         cooldownStrategy = ICooldownStrategy(address(fxSaveStrategy));
         IStrategy _strategy = IStrategy(address(fxSaveStrategy));
         _strategy.setKeeper(keeper);
@@ -56,7 +56,7 @@ contract FxSaveStrategyTests is CooldownStrategyTests {
         // The live yvUSD/USDC Lender's collateral does not unwrap to fxBASE
         address _yvusdLender = 0xA967FcDb8a2bEF38caaB6131169c9D45be550Db0;
         vm.expectRevert("!fxbase");
-        new FxSaveFlexLenderStrategy(_yvusdLender, address(exitRouter), "nope");
+        new FxSaveFlexLenderStrategy(_yvusdLender, "nope");
     }
 
     function test_constructor_startingPriceBuffer_reverts() public {
@@ -64,7 +64,7 @@ contract FxSaveStrategyTests is CooldownStrategyTests {
         startingPriceBuffer = 1e18 + 1e15; // 100.1%
         address _lender = _deployLender();
         vm.expectRevert("!buffer");
-        new FxSaveFlexLenderStrategy(_lender, address(exitRouter), "nope");
+        new FxSaveFlexLenderStrategy(_lender, "nope");
     }
 
     function test_initiateCooldown_resetsUnlockClock(

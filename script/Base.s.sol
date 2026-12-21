@@ -26,7 +26,6 @@ abstract contract BaseScript is Script {
     address public constant YVFLEXWETH = 0xfaC55fAFD0b55BFb8dD41F735EfCc195adA9891F; // yvFlexWETH mainnet
 
     // Deployed contracts
-    address public constant EXIT_ROUTER = 0xFf492Abc3f45e482Ad5C7aF22e045cEDcA207f7a;
     address public constant FIXED_REPORT_TRIGGER = 0xb9F57B62Cbe9463da16E5b75e3B809321a0eA871;
     address public constant STRATEGY_APR_ORACLE = 0x008A6737b134163AAfdCb538F8026Cfc6788c546;
     ICentralAPROracle public constant CENTRAL_APR_ORACLE = ICentralAPROracle(0x1981AD9F44F2EA9aDd2dC4AD7D075c102C70aF92);
