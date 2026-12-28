@@ -30,7 +30,7 @@ abstract contract BaseScript is Script {
     address public constant STRATEGY_APR_ORACLE = 0x008A6737b134163AAfdCb538F8026Cfc6788c546;
     ICentralAPROracle public constant CENTRAL_APR_ORACLE = ICentralAPROracle(0x1981AD9F44F2EA9aDd2dC4AD7D075c102C70aF92);
     ICommonReportTrigger public constant COMMON_REPORT_TRIGGER = ICommonReportTrigger(0xf8dF17a35c88AbB25e83C92f9D293B4368b9D52D);
-    StrategyFactory public constant STRATEGY_FACTORY = StrategyFactory(0x57707b1d9B49a730D20243A50Bc00dAe64e8eD9b);
+    StrategyFactory public constant STRATEGY_FACTORY = StrategyFactory(0x6B7d69D579A08c096B0191823E631f439a9b91Be);
 
     /// @notice Load the deployer's private key, making sure it's johnny.flexmeow.eth
     function _deployerKey() internal view returns (uint256 _pk) {
