@@ -33,9 +33,6 @@ contract FlexLenderStrategy is BaseHealthCheck {
     // Constants
     // ============================================================================================
 
-    /// @notice Exit router allowed to set the proceeds receiver
-    address public immutable EXIT_ROUTER;
-
     /// @notice Lender contract
     ILender public immutable LENDER;
 
@@ -46,34 +43,21 @@ contract FlexLenderStrategy is BaseHealthCheck {
     IAuction public immutable AUCTION;
 
     // ============================================================================================
-    // Transient storage
-    // ============================================================================================
-
-    /// @notice Transaction-scoped withdrawal receiver. When set, the entire withdrawal is sent
-    ///         directly to it and may exceed the Lender's idle liquidity
-    address internal transient _proceedsReceiver;
-
-    // ============================================================================================
     // Constructor
     // ============================================================================================
 
     /// @notice Constructor
     /// @param _asset The address of the borrow token
     /// @param _lender The address of the Lender contract
-    /// @param _exitRouter The address of the exit router
     /// @param _name The name of the strategy
     constructor(
         address _asset,
         address _lender,
-        address _exitRouter,
         string memory _name
     ) BaseHealthCheck(_asset, _name) {
         // Set Lender contract
         LENDER = ILender(_lender);
         require(LENDER.asset() == _asset, "!asset");
-
-        // Set the exit router
-        EXIT_ROUTER = _exitRouter;
 
         // Set Dutch Desk and Auction contracts
         DUTCH_DESK = IDutchDesk(LENDER.TROVE_MANAGER().dutch_desk());
@@ -105,10 +89,7 @@ contract FlexLenderStrategy is BaseHealthCheck {
     function availableWithdrawLimit(
         address /*_owner*/
     ) public view override returns (uint256) {
-        // If a `_proceedsReceiver` is set, there is no limit
-        if (_proceedsReceiver != address(0)) return type(uint256).max;
-
-        // Otherwise only what can be withdrawn from idle liquidity, capped by what our Lender shares are worth
+        // Only what can be withdrawn from idle liquidity, capped by what our Lender shares are worth
         return asset.balanceOf(address(this)) + Math.min(asset.balanceOf(address(LENDER)), LENDER.maxWithdraw(address(this)));
     }
 
@@ -179,25 +160,6 @@ contract FlexLenderStrategy is BaseHealthCheck {
     }
 
     // ============================================================================================
-    // Proceeds receiver
-    // ============================================================================================
-
-    /// @notice Set the withdrawal receiver for the current transaction
-    /// @dev Only callable by the Exit Router, and only for a vault that's allowed to hold this strategy
-    /// @dev The entire withdrawal is sent directly to the receiver, idle liquidity atomically and
-    ///      the rest via a redemption auction, and is accounted as a loss on the withdrawal
-    /// @param _receiver The address to receive the withdrawal
-    /// @param _vault The vault being redeemed from
-    function setProceedsReceiver(
-        address _receiver,
-        address _vault
-    ) external {
-        require(msg.sender == EXIT_ROUTER, "!exitRouter");
-        require(allowed[_vault], "!vault");
-        _proceedsReceiver = _receiver;
-    }
-
-    // ============================================================================================
     // Internal mutative functions
     // ============================================================================================
 
@@ -212,10 +174,8 @@ contract FlexLenderStrategy is BaseHealthCheck {
     function _freeFunds(
         uint256 _amount
     ) internal override {
-        // Withdraw and potentially trigger a collateral redemption.
-        // If `_proceedsReceiver` is set, the full withdrawal is delivered to it, with any
-        // shortfall beyond the Lender's idle liquidity redeemed via a collateral auction
-        LENDER.redeem(LENDER.convertToShares(_amount), _proceedsReceiver == address(0) ? address(this) : _proceedsReceiver, address(this));
+        // Withdraw without triggering a collateral redemption
+        LENDER.redeem(LENDER.convertToShares(_amount), address(this), address(this));
     }
 
     /// @inheritdoc BaseStrategy

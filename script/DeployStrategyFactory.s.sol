@@ -2,7 +2,6 @@
 pragma solidity 0.8.30;
 
 import {StrategyFactory} from "../src/StrategyFactory.sol";
-import {FlexExitRouter} from "../src/periphery/ExitRouter.sol";
 import {StrategyAprOracle} from "../src/periphery/StrategyAprOracle.sol";
 
 import "./Base.s.sol";
@@ -18,7 +17,6 @@ contract DeployStrategyFactory is BaseScript {
     address public deployerAddress;
 
     // Deployed contracts
-    FlexExitRouter public exitRouter;
     StrategyFactory public strategyFactory;
     StrategyAprOracle public strategyAprOracle;
 
@@ -30,18 +28,15 @@ contract DeployStrategyFactory is BaseScript {
 
         vm.startBroadcast(_pk);
 
-        // Deploy the StrategyFactory. Outside of tests, reuse the live ExitRouter and StrategyAprOracle
-        exitRouter = isTest ? new FlexExitRouter() : FlexExitRouter(EXIT_ROUTER);
-        strategyFactory = new StrategyFactory(address(exitRouter));
+        // Deploy the StrategyFactory. Outside of tests, reuse the live StrategyAprOracle
+        strategyFactory = new StrategyFactory();
         strategyAprOracle = isTest ? new StrategyAprOracle() : StrategyAprOracle(STRATEGY_APR_ORACLE);
 
         if (isTest) {
-            vm.label({account: address(exitRouter), newLabel: "ExitRouter"});
             vm.label({account: address(strategyFactory), newLabel: "StrategyFactory"});
             vm.label({account: address(strategyAprOracle), newLabel: "StrategyAprOracle"});
         } else {
             console2.log("---------------------------------");
-            console2.log("Exit Router: ", address(exitRouter));
             console2.log("Strategy Factory: ", address(strategyFactory));
             console2.log("Strategy APR Oracle: ", address(strategyAprOracle));
             console2.log("---------------------------------");

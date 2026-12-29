@@ -65,7 +65,7 @@ contract DeployInfinifiStrategy is BaseScript {
         address _vault
     ) internal returns (address) {
         // Deploy the Strategy. The deployer is management, keeper, and fee recipient until set below
-        IStrategy _strategy = IStrategy(address(new InfinifiFlexLenderStrategy(LENDER, EXIT_ROUTER, NAME)));
+        IStrategy _strategy = IStrategy(address(new InfinifiFlexLenderStrategy(LENDER, NAME)));
 
         // Set up the Strategy
         _strategy.setKeeper(KEEPER);

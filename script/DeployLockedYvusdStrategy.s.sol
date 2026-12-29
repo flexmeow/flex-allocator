@@ -25,7 +25,7 @@ contract DeployLockedYvusdStrategy is BaseScript {
         vm.startBroadcast(_deployerKey());
 
         // Deploy the Strategy. The deployer is management, keeper, and fee recipient until set below
-        IStrategy _strategy = IStrategy(address(new LockedYvusdFlexLenderStrategy(LENDER, EXIT_ROUTER, NAME)));
+        IStrategy _strategy = IStrategy(address(new LockedYvusdFlexLenderStrategy(LENDER, NAME)));
 
         // Set up the Strategy
         _strategy.setKeeper(KEEPER);

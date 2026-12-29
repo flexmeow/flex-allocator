@@ -49,7 +49,7 @@ contract InfinifiStrategyTests is CooldownStrategyTests {
 
     /// @dev Deploy the InfiniFi strategy wrapping the local market's Lender
     function _deployStrategy() internal override returns (IStrategy) {
-        infinifiStrategy = new InfinifiFlexLenderStrategy(address(LENDER), address(exitRouter), "Flex siUSD/USDC Lender");
+        infinifiStrategy = new InfinifiFlexLenderStrategy(address(LENDER), "Flex siUSD/USDC Lender");
         cooldownStrategy = ICooldownStrategy(address(infinifiStrategy));
         IStrategy _strategy = IStrategy(address(infinifiStrategy));
         _strategy.setKeeper(keeper);
@@ -74,7 +74,7 @@ contract InfinifiStrategyTests is CooldownStrategyTests {
         // The live yvUSD/USDC Lender's collateral does not unwrap to iUSD
         address _yvusdLender = 0xA967FcDb8a2bEF38caaB6131169c9D45be550Db0;
         vm.expectRevert("!iusd");
-        new InfinifiFlexLenderStrategy(_yvusdLender, address(exitRouter), "nope");
+        new InfinifiFlexLenderStrategy(_yvusdLender, "nope");
     }
 
     function test_constructor_startingPriceBuffer_reverts() public {
@@ -84,7 +84,7 @@ contract InfinifiStrategyTests is CooldownStrategyTests {
         address _oracle = ITroveManager(address(LENDER.TROVE_MANAGER())).price_oracle();
         address _lender = deployFlexMarket(USDC, SIUSD, _oracle, 500e6);
         vm.expectRevert("!buffer");
-        new InfinifiFlexLenderStrategy(_lender, address(exitRouter), "nope");
+        new InfinifiFlexLenderStrategy(_lender, "nope");
     }
 
     function test_initiateCooldown(

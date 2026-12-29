@@ -15,8 +15,6 @@ interface IStrategy is IBaseHealthCheck {
 
     function LENDER() external view returns (ILender);
 
-    function EXIT_ROUTER() external view returns (address);
-
     function DUTCH_DESK() external view returns (IDutchDesk);
 
     function AUCTION() external view returns (IAuction);
@@ -46,14 +44,5 @@ interface IStrategy is IBaseHealthCheck {
     function deployIdleFunds(
         uint256 _amount
     ) external returns (uint256);
-
-    // ============================================================================================
-    // Proceeds receiver
-    // ============================================================================================
-
-    function setProceedsReceiver(
-        address _receiver,
-        address _vault
-    ) external;
 
 }

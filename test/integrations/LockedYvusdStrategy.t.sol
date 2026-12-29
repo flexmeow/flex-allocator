@@ -33,7 +33,7 @@ contract LockedYvusdStrategyTests is CooldownStrategyTests {
 
     /// @dev Deploy the Locked yvUSD strategy wrapping the local market's Lender
     function _deployStrategy() internal override returns (IStrategy) {
-        lockedYvusdStrategy = new LockedYvusdFlexLenderStrategy(address(LENDER), address(exitRouter), "Flex Locked yvUSD/USDC Lender");
+        lockedYvusdStrategy = new LockedYvusdFlexLenderStrategy(address(LENDER), "Flex Locked yvUSD/USDC Lender");
         cooldownStrategy = ICooldownStrategy(address(lockedYvusdStrategy));
         IStrategy _strategy = IStrategy(address(lockedYvusdStrategy));
         _strategy.setKeeper(keeper);
@@ -58,7 +58,7 @@ contract LockedYvusdStrategyTests is CooldownStrategyTests {
         // The live yvUSD/USDC Lender's collateral does not unwrap to yvUSD
         address _yvusdLender = 0xA967FcDb8a2bEF38caaB6131169c9D45be550Db0;
         vm.expectRevert("!yvusd");
-        new LockedYvusdFlexLenderStrategy(_yvusdLender, address(exitRouter), "nope");
+        new LockedYvusdFlexLenderStrategy(_yvusdLender, "nope");
     }
 
     function test_constructor_startingPriceBuffer_reverts() public {
@@ -67,7 +67,7 @@ contract LockedYvusdStrategyTests is CooldownStrategyTests {
         address _oracle = ITroveManager(address(LENDER.TROVE_MANAGER())).price_oracle();
         address _lender = deployFlexMarket(USDC, LOCKED_YVUSD, _oracle, 500e6);
         vm.expectRevert("!buffer");
-        new LockedYvusdFlexLenderStrategy(_lender, address(exitRouter), "nope");
+        new LockedYvusdFlexLenderStrategy(_lender, "nope");
     }
 
     function test_initiateCooldown(
